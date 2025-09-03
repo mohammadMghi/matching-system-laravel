@@ -37,7 +37,10 @@ class OrderRepository implements OrderRepositoryInterface
         return collect($cached)
             ->map(fn($o) => json_decode($o, true))
             ->groupBy('user_id')
-            ->map(fn($orders) => $orders->where('status', $status)->values())
+            ->map(function ($orders) use ($status) {
+                $sorted = $orders->sortBy('created_at'); 
+                return $sorted->where('status', $status)->values();
+            })
             ->toArray();
     }
 
