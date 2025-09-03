@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        Order::factory()->count(50000)->create();
+        Order::factory()->count(100000)->create();
         User::factory()->count(1000)->create();
     }
 }

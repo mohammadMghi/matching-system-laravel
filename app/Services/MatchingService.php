@@ -18,30 +18,35 @@ class MatchingService {
 
     public function match()
     { 
-        $openOrders = $this->orderRepo->getOrders('open'); 
-      
-        if($openOrders == null) {
+        $usersOrders = $this->orderRepo->getOrders('open'); 
+  
+        if($usersOrders == null) {
             Log::info("Orders is null");
             return;
         } 
-        
+       
         $matchedCounter = 0;  
 
-        foreach ($openOrders as $openOrder) { 
-            $buyPrice = $openOrder[0]['buy_price']; 
-            $sellPrice = $openOrder[0]['sell_price'];   
-            $orderId = $openOrder[0]['id'];
-  
-            if ($buyPrice >= $sellPrice) {
-                $matchedCounter++;
-                $this->orderRepo->updateStatus($orderId , 'matched');
-                $this->orderRepo->updateSide($orderId , 'sell');
+        foreach($usersOrders as $user_id => $orders)
+        {
+            foreach ($orders as $openOrder) {
+                $buyPrice = $openOrder['buy_price']; 
+                $sellPrice = $openOrder['sell_price'];   
+                $orderId = $openOrder['id'];
+        
+                if ($buyPrice >= $sellPrice) {
+                    $matchedCounter++;
+                    $this->orderRepo->updateStatus($orderId , 'matched');
+                    $this->orderRepo->updateSide($orderId , 'sell');
+                } 
             } 
-        } 
+        }
+    
 
         if($matchedCounter == 0) {
             $this->orderRepo->flushToDatabase();
-            Log::info("flushToDatabase"); 
+            Log::info("Flushed to database"); 
+            exit("All recoreds getting matched and prepare on the database.\n");
         }
 
         Log::info("matched Counter : {$matchedCounter}"); 

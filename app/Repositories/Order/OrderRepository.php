@@ -18,7 +18,7 @@ class OrderRepository implements OrderRepositoryInterface
     protected function cacheAllOrders()
     { 
         Redis::pipeline(function ($pipe) {
-            Order::chunk(1000, function ($orders) use ($pipe) {
+            Order::chunk(5000, function ($orders) use ($pipe) {
                 foreach ($orders as $order) {
                     $pipe->hset($this->cacheKey, $order->id, json_encode($order));
                 }
@@ -29,11 +29,10 @@ class OrderRepository implements OrderRepositoryInterface
     public function getOrders(string $status)
     {
         $cached = Redis::hgetall($this->cacheKey);
-        
         if (empty($cached)) {
             $this->cacheAllOrders();
             $cached = Redis::hgetall($this->cacheKey);
-        }
+        } 
  
         return collect($cached)
             ->map(fn($o) => json_decode($o, true))
