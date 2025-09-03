@@ -32,7 +32,7 @@ class PriceService
             
                 $this->priceRepo->store($pair, $price);
             
-                // event(new PriceUpdated($pair, $price));
+                event(new PriceUpdated($pair, $price));
                 
                 Log::info("Fetched price for {$pair}: {$price}");
             } catch (\Exception $e) {

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WebSocket Listener</title>
+</head>
+<body>
+    <h1>Laravel WebSocket Listener</h1>
+    <div id="output"></div>
+
+    <script>
+      
+        const wsUrl = 'ws://127.0.0.1:8080/app/uxeznsvrc596stposdaw';
+
+     
+        const socket = new WebSocket(wsUrl);
+
+        const output = document.getElementById('output');
+
+        socket.onopen = () => {
+            console.log('Connected to WebSocket server');
+            output.innerHTML += '<p>Connected to WebSocket server</p>';
+
+     
+            const subscribeMessage = {
+                event: 'pusher:subscribe',
+                data: {
+                    channel: 'prices'
+                }
+            };
+            socket.send(JSON.stringify(subscribeMessage));
+        };
+
+        socket.onmessage = (event) => {
+	    const message = JSON.parse(event.data);
+
+ 
+	    if (!message.event) return;
+
+	    
+	    if (message.event === 'price.updated') {
+	 
+		const eventData = JSON.parse(message.data);
+		const pair = eventData.pair;
+		const price = eventData.price;
+
+		console.log(`Price updated: ${pair} = ${price}`);
+		output.innerHTML += `<p>Price updated: ${pair} = ${price}</p>`;
+	    }
+	};
+
+        socket.onerror = (error) => {
+            console.error('WebSocket error:', error);
+            output.innerHTML += `<p style="color:red">WebSocket error</p>`;
+        };
+
+        socket.onclose = () => {
+            console.log('WebSocket connection closed');
+            output.innerHTML += '<p>WebSocket connection closed</p>';
+        };
+    </script>
+</body>
+</html>
+

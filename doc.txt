@@ -1,2 +1,5 @@
 php artisan run:every-second
 
+php artisan queue:work
+
+php artisan reverb:start --debug
